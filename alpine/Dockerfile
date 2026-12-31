@@ -1,4 +1,4 @@
-FROM alpine:3.24
+FROM alpine:3.25
 LABEL maintainer="Serhiy Mitrovtsiy <mitrovtsiy@ukr.net>" \
       org.opencontainers.image.authors="Serhiy Mitrovtsiy <mitrovtsiy@ukr.net>" \
       org.opencontainers.image.source="https://github.com/exelban/baseimage" \

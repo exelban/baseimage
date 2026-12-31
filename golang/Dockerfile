@@ -1,4 +1,4 @@
-FROM golang:1.27-alpine3.24
+FROM golang:1.27.5-alpine3.24
 LABEL maintainer="Serhiy Mitrovtsiy <mitrovtsiy@ukr.net>" \
       org.opencontainers.image.authors="Serhiy Mitrovtsiy <mitrovtsiy@ukr.net>" \
       org.opencontainers.image.source="https://github.com/exelban/baseimage" \

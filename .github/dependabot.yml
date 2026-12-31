@@ -9,6 +9,7 @@ updates:
     schedule:
       interval: weekly
     ignore:
+      - dependency-name: "golang"
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "mongo"

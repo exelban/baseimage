@@ -78,7 +78,9 @@ To update a pinned tool or Python dependency, update its version and checksums t
 
 ## Building
 
-GitHub Actions builds changed images on pushes to master, and all images when the Makefile or deployment workflow changes, on manual runs, and every Monday at 04:00 UTC. Builds pull fresh base images; weekly builds also bypass the build cache to refresh installed packages. Both architectures pass smoke tests and vulnerability scans before publishing. Fixable HIGH or CRITICAL vulnerabilities block publication.
+GitHub Actions builds changed images on pushes to master, and all images when the Makefile or deployment workflow changes, on manual runs, and every Monday at 04:00 UTC. A Go Dockerfile update that changes only `GOLANG_TAG` in the Makefile rebuilds just the Go image. Builds pull fresh base images, and weekly builds also bypass the build cache to refresh installed packages. Both architectures pass smoke tests and vulnerability scans before publishing. Fixable HIGH or CRITICAL vulnerabilities block publication.
+
+Go updates are checked daily. Each release publishes an exact Go version, its minor series and the latest alias, for example `golang-1.27.5`, `golang-1.27` and `golang-latest`. CI checks the installed Go version against the exact tag on both architectures.
 
 Each CI build also publishes `<name>-sha-<full-commit>-<run-id>-<attempt>` tags, plus architecture-specific variants. These unique tags retain earlier builds when the version and `latest` aliases move, including weekly rebuilds of the same commit. Pin a release tag or image digest in downstream projects to reproduce a build or roll back.
 

@@ -41,6 +41,9 @@ jobs:
             changed=$(git ls-files)
           else
             changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}")
+            if grep -Fxq 'golang/Dockerfile' <<< "$changed" && git diff --quiet -I'^GOLANG_TAG = "golang-[0-9.]*"$' "${{ github.event.before }}" "${{ github.sha }}" -- Makefile; then
+              changed=$(sed '/^Makefile$/d' <<< "$changed")
+            fi
           fi
           if echo "$changed" | grep -Eq '^(Makefile|\.github/workflows/deploy.yaml)$'; then
             changed=$(printf 'alpine/\ngolang/\nnode/\nmongobackup/\n')
@@ -132,6 +135,7 @@ jobs:
                 docker rm smoke-signal
                 ;;
               golang)
+                test "$("${run[@]}" "$tag" go env GOVERSION)" = "go${IMAGE_TAG#golang-}"
                 "${run[@]}" "$tag" sh -c 'mkdir /tmp/check && cd /tmp/check && go mod init example.com/check && printf "package main\nfunc main() {}\n" > main.go && go build ./... && golangci-lint run --no-config'
                 ;;
               node)
@@ -183,16 +187,22 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
         run: |
+          tags=("$RELEASE_TAG" "$IMAGE_TAG")
+          if [ "$IMAGE" = "golang" ]; then
+            tags+=("${IMAGE_TAG%.*}")
+          fi
+          repository="exelban/baseimage"
           for arch in amd64 arm64; do
-            tag="exelban/baseimage:$RELEASE_TAG-$arch"
-            docker tag "baseimage-test:$arch" "$tag"
-            docker push "$tag"
-            docker tag "baseimage-test:$arch" "exelban/baseimage:$IMAGE_TAG-$arch"
-            docker push "exelban/baseimage:$IMAGE_TAG-$arch"
+            for tag in "${tags[@]}"; do
+              docker tag "baseimage-test:$arch" "$repository:$tag-$arch"
+              docker push "$repository:$tag-$arch"
+            done
+          done
+          args=(--tag "$repository:$IMAGE-latest")
+          for tag in "${tags[@]}"; do
+            args+=(--tag "$repository:$tag")
           done
           docker buildx imagetools create \
-            --tag "exelban/baseimage:$RELEASE_TAG" \
-            --tag "exelban/baseimage:$IMAGE_TAG" \
-            --tag "exelban/baseimage:$IMAGE-latest" \
-            "exelban/baseimage:$RELEASE_TAG-amd64" \
-            "exelban/baseimage:$RELEASE_TAG-arm64"
+            "${args[@]}" \
+            "$repository:$RELEASE_TAG-amd64" \
+            "$repository:$RELEASE_TAG-arm64"

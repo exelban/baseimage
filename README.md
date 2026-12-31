@@ -63,7 +63,9 @@ CMD ["npm", "start"]
 
 ## Backup image
 
-The backup image contains Database Tools 100.20.1 and AWS CLI 2.39.5, with architecture-specific SHA-256 checksums verified before installation. PyMongo 4.19.0 and dnspython 2.9.2 use pinned, hash-checked wheels in `/opt/venv`. Invoke `python3` through `PATH` (or `/opt/venv/bin/python3`) to use those dependencies.
+The backup image builds all eight MongoDB Database Tools 100.20.1 from a SHA-256-verified source archive with Go 1.27 and `golang.org/x/net` v0.65.0. This lets the tools receive security fixes before MongoDB ships updated binaries. The build verifies the AWS CLI 2.39.5 installer against the SHA-256 checksum for each architecture.
+
+PyMongo 4.19.0 and dnspython 2.9.2 use pinned, hash-checked wheels in `/opt/venv`. Invoke `python3` through `PATH` (or `/opt/venv/bin/python3`) to use those dependencies.
 
 MongoDB Server and `mongosh` are not included. The `mongobackup-9.0` tag identifies the MongoDB server line tested in CI; Database Tools have their own version. CI checks a compressed backup/restore round trip against MongoDB 9.0 on both client architectures, including BSON values, indexes, and empty collections.
 
@@ -74,7 +76,7 @@ Measured uncompressed image sizes before and after removing the server:
 | amd64 | 1,505 MB | 643 MB | 57.3% |
 | arm64 | 1,486 MB | 651 MB | 56.2% |
 
-To update a pinned tool or Python dependency, update its version and checksums together in `mongobackup/Dockerfile`. OS packages continue receiving updates through rebuilds.
+To update a pinned tool or Python dependency, update its version and checksums together in `mongobackup/Dockerfile`. For Database Tools, also update `MONGODB_TOOLS_COMMIT` to the release tag's commit and check whether the source already includes the `x/net` fixes. Rebuilds upgrade the Ubuntu runtime packages.
 
 ## Building
 

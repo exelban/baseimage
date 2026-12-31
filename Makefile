@@ -1,5 +1,5 @@
 GOLANG_TAG = "golang-1.27.5"
-ALPINE_TAG = "alpine-3.24"
+ALPINE_TAG = "alpine-3.25"
 NODE_TAG = "node-26"
 MONGOBACKUP_TAG = "mongobackup-9.0"
 

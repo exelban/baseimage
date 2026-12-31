@@ -82,6 +82,8 @@ GitHub Actions builds changed images on pushes to master, and all images when th
 
 Go updates are checked daily. Each release publishes an exact Go version, its minor series and the latest alias, for example `golang-1.27.5`, `golang-1.27` and `golang-latest`. CI checks the installed Go version against the exact tag on both architectures.
 
+The Go image builds `golangci-lint` with its own Go toolchain so the linter receives the same standard library fixes. To update the linter, change the version in the `go install` command in `golang/Dockerfile`.
+
 Each CI build also publishes `<name>-sha-<full-commit>-<run-id>-<attempt>` tags, plus architecture-specific variants. These unique tags retain earlier builds when the version and `latest` aliases move, including weekly rebuilds of the same commit. Pin a release tag or image digest in downstream projects to reproduce a build or roll back.
 
 Dependabot does not propose Docker major-version upgrades, MongoDB minor-version upgrades, or Ubuntu interim releases. Node stays on the selected LTS major, and the backup base stays on Ubuntu 24.04 LTS until deliberately changed. MongoDB server versions used in the workflow are changed manually.
